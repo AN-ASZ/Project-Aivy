@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Browser STT</title>
+</head>
+<body>
+
+<script>
+(() => {
+    const ws = new WebSocket("ws://127.0.0.1:8765/stt");
+
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        console.error("SpeechRecognition not supported");
+        return;
+    }
+
+    let recognition;
+    let restart = true;
+
+    function sendPayload(payload) {
+        if (ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify(payload));
+        }
+    }
+
+    function startRecognition() {
+        recognition = new SpeechRecognition();
+
+        recognition.lang = "th-TH";
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.maxAlternatives = 1;
+
+        recognition.onresult = (event) => {
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                const result = event.results[i];
+                const text = result[0].transcript.trim();
+                if (!text) continue;
+                sendPayload({
+                    type: "result",
+                    text,
+                    isFinal: result.isFinal,
+                    time: Date.now(),
+                });
+            }
+        };
+
+        recognition.onerror = (event) => {
+            console.log("STT error:", event.error);
+            if (
+                event.error === "aborted" ||
+                event.error === "no-speech" ||
+                event.error === "network"
+            ) {
+                return;
+            }
+        };
+
+        recognition.onend = () => {
+            if (restart) {
+                setTimeout(() => {
+                    try {
+                        startRecognition();
+                    } catch (e) {
+                        console.error(e);
+                    }
+                }, 500);
+            }
+        };
+
+        recognition.start();
+        console.log("Recognition started");
+    }
+
+    ws.onopen = () => {
+        startRecognition();
+    };
+
+    ws.onclose = () => {
+        restart = false;
+    };
+})();
+</script>
+
+</body>
+</html>

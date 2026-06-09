@@ -1,0 +1,38 @@
+{
+  "name": "ivy-bot",
+  "version": "1.0.0",
+  "description": "Ivy - Discord AI voice bot powered by OpenAI",
+  "main": "dist/index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node --enable-source-maps dist/index.js"
+  },
+  "dependencies": {
+    "@discordjs/opus": "^0.10.0",
+    "@discordjs/voice": "^0.19.3-dev.1779841317-3d6121589",
+    "@huggingface/inference": "^4.13.18",
+    "discord.js": "^14.26.4",
+    "dotenv": "^16.4.5",
+    "edge-tts": "^1.0.0",
+    "ffmpeg-static": "^5.2.0",
+    "libsodium-wrappers": "^0.7.13",
+    "openai": "^4.52.0",
+    "puppeteer": "^25.1.0",
+    "ws": "^8.21.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/ws": "^8.18.1",
+    "tsx": "^4.7.0",
+    "typescript": "^5.3.3"
+  },
+  "keywords": [
+    "discord",
+    "ai",
+    "voice",
+    "bot"
+  ],
+  "license": "MIT"
+}
